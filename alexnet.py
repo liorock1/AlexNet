@@ -1,6 +1,12 @@
 """
-AlexNet implemented from scratch in PyTorch.
-Reference: Krizhevsky et al., "ImageNet Classification with Deep Convolutional Neural Networks" (2012).
+AlexNet — paper-accurate implementation from scratch in PyTorch.
+Reference: Krizhevsky et al., "ImageNet Classification with Deep Convolutional
+Neural Networks" (NeurIPS 2012).
+
+Filter counts match the paper exactly: 96 / 256 / 384 / 384 / 256.
+Includes Local Response Normalization (LRN) as described in the paper.
+Weights are randomly initialized — use alexnet_pretrained.py for inference
+with ImageNet weights.
 """
 
 import torch
@@ -25,9 +31,9 @@ class LRN(nn.Module):
 
 class AlexNet(nn.Module):
     """
-    AlexNet architecture for ImageNet classification (1000 classes).
+    Paper-accurate AlexNet for ImageNet classification (1000 classes).
 
-    Input: 3 x 224 x 224 (originally 227x227; 224 is the modern standard)
+    Input:  3 x 224 x 224
     Output: logits over num_classes
     """
 
@@ -41,7 +47,7 @@ class AlexNet(nn.Module):
             LRN(n=5, alpha=1e-4, beta=0.75, k=2.0),
             nn.MaxPool2d(kernel_size=3, stride=2),
 
-            # Conv2: 256 filters, 5x5, same padding
+            # Conv2: 256 filters, 5x5
             nn.Conv2d(96, 256, kernel_size=5, stride=1, padding=2),
             nn.ReLU(inplace=True),
             LRN(n=5, alpha=1e-4, beta=0.75, k=2.0),
@@ -99,25 +105,9 @@ class AlexNet(nn.Module):
             nn.init.constant_(self.features[i].bias, 1)
 
 
-def load_pretrained_alexnet(num_classes: int = 1000):
-    """
-    Return a pretrained AlexNet using torchvision's IMAGENET1K_V1 weights.
-
-    Note: torchvision uses slightly different filter counts from the original paper
-    (64/192 filters in conv1/conv2 vs. the paper's 96/256). This function returns
-    torchvision's variant so that pretrained weights work out of the box.
-    The AlexNet class above implements the paper-accurate architecture.
-    """
-    import torchvision.models as tv_models
-    model = tv_models.alexnet(weights=tv_models.AlexNet_Weights.IMAGENET1K_V1)
-    return model
-
-
 if __name__ == "__main__":
     model = AlexNet(num_classes=1000)
     x = torch.randn(1, 3, 224, 224)
     out = model(x)
-    print(f"AlexNet output shape: {out.shape}")
-
-    total = sum(p.numel() for p in model.parameters())
-    print(f"Total parameters: {total:,}")
+    print(f"Output shape: {out.shape}")
+    print(f"Total parameters: {sum(p.numel() for p in model.parameters()):,}")

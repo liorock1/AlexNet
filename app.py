@@ -17,7 +17,7 @@ import matplotlib.patches as mpatches
 import numpy as np
 import io
 
-from alexnet import load_pretrained_alexnet
+from alexnet_pretrained import load_pretrained_alexnet
 from imagenet_classes import IMAGENET_CLASSES
 
 # ---------------------------------------------------------------------------
